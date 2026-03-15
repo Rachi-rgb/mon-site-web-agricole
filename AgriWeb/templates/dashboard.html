@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2>📊 Dashboard</h2>
+    <span class="badge">{{ stats.get('total', 0) }} observations • {{ stats.get('cultures', 0) }} cultures</span>
+</div>
+<div class="content">
+
+    <!-- KPIs -->
+    <div class="grid-4" style="margin-bottom:24px;">
+        <div class="stat-card">
+            <span class="stat-icon">📋</span>
+            <div><div class="stat-value">{{ stats.get('total', '—') }}</div><div class="stat-label">Observations totales</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#3498db;">
+            <span class="stat-icon">🎯</span>
+            <div><div class="stat-value" style="color:#3498db;">97.3%</div><div class="stat-label">Accuracy classification</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#e67e22;">
+            <span class="stat-icon">📈</span>
+            <div><div class="stat-value" style="color:#e67e22;">{{ stats.get('rend_moy', '—') }}</div><div class="stat-label">Rendement moyen kg/ha</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#9b59b6;">
+            <span class="stat-icon">🌍</span>
+            <div><div class="stat-value" style="color:#9b59b6;">{{ stats.get('regions', '—') }}</div><div class="stat-label">Régions géographiques</div></div>
+        </div>
+    </div>
+
+    <!-- Graphiques rendement & quantité -->
+    <div class="grid-2">
+        <div class="card">
+            <h3>📈 Rendement moyen par culture (kg/ha)</h3>
+            <canvas id="chartRendement"></canvas>
+        </div>
+        <div class="card">
+            <h3>📦 Quantité moyenne par culture (tonnes)</h3>
+            <canvas id="chartQuantite"></canvas>
+        </div>
+    </div>
+
+    <!-- Matrice de confusion -->
+    <div class="grid-2">
+        <div class="card">
+            <h3>🎯 Matrice de confusion — Classification</h3>
+            <canvas id="chartConfusion"></canvas>
+        </div>
+        <div class="card">
+            <h3>📊 Performance du modèle par culture</h3>
+            <canvas id="chartF1"></canvas>
+        </div>
+    </div>
+
+    <!-- Corrélation -->
+    <div class="card">
+        <h3>🔗 Corrélations entre variables (heatmap simplifiée)</h3>
+        <canvas id="chartCorrelation" style="max-height:380px;"></canvas>
+    </div>
+
+</div>
+
+<script>
+// ── Rendement ──────────────────────────────────────────────────────────────
+fetch('/api/chart/rendement').then(r => r.json()).then(data => {
+    new Chart(document.getElementById('chartRendement'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{ label: 'Rendement moyen (kg/ha)', data: data.values,
+                         backgroundColor: data.colors, borderRadius: 8 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true } } }
+    });
+});
+// ── Quantité ──────────────────────────────────────────────────────────────
+fetch('/api/chart/quantite').then(r => r.json()).then(data => {
+    new Chart(document.getElementById('chartQuantite'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{ label: 'Quantité moyenne (tonnes)', data: data.values,
+                         backgroundColor: data.colors, borderRadius: 8 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true } } }
+    });
+});
+// ── Matrice de confusion ──────────────────────────────────────────────────
+// Données réelles issues du notebook
+const confData = {
+    labels: ['Maïs', 'Orange', 'Pois chiche', 'Pomme'],
+    matrix: [[137,8,0,1],[2,150,1,0],[0,0,145,0],[3,1,0,152]]
+};
+new Chart(document.getElementById('chartConfusion'), {
+    type: 'bar',
+    data: {
+        labels: confData.labels,
+        datasets: confData.labels.map((label, i) => ({
+            label: 'Prédit : ' + label,
+            data: confData.matrix.map(row => row[i]),
+            backgroundColor: ['#f39c12','#e67e22','#9b59b6','#e74c3c'][i] + 'cc',
+            borderRadius: 4,
+        }))
+    },
+    options: {
+        responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+        plugins: { title: { display: true, text: 'Empilé par culture prédite' } }
+    }
+});
+
+// ── F1-Score par culture ──────────────────────────────────────────────────
+new Chart(document.getElementById('chartF1'), {
+    type: 'radar',
+    data: {
+        labels: ['Maïs', 'Orange', 'Pois chiche', 'Pomme'],
+        datasets: [
+            { label: 'Precision', data: [0.96, 0.94, 0.99, 0.99],
+              borderColor: '#2e7d32', backgroundColor: 'rgba(46,125,50,0.15)', pointRadius: 5 },
+            { label: 'Recall',    data: [0.94, 0.98, 1.00, 0.97],
+              borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.15)', pointRadius: 5 },
+            { label: 'F1-Score',  data: [0.95, 0.96, 1.00, 0.98],
+              borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.15)', pointRadius: 5 },
+        ]
+    },
+    options: { responsive: true, scales: { r: { min: 0.9, max: 1.0, ticks: { stepSize: 0.02 } } } }
+});
+
+// ── Corrélation (barres horizontales) ────────────────────────────────────
+fetch('/api/chart/correlation').then(r => r.json()).then(data => {
+    new Chart(document.getElementById('chartCorrelation'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{ label: 'Corrélation avec le rendement', data: data.values,
+                         backgroundColor: data.colors, borderRadius: 8 }]
+        },
+        options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } },
+                   scales: { x: { beginAtZero: true, grid: { color: '#f0f0f0' } } } }
+    });
+});
+</script>
+{% endblock %}

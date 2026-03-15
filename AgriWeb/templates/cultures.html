@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Cultures{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2>🌱 Cultures</h2>
+    <span class="badge">4 cultures — 2 régions</span>
+</div>
+<div class="content">
+
+    <div class="grid-2">
+    {% set culture_data = [
+        ('pomme',       '🍎', 'Pomme',       'Europe',  '#e74c3c', '[80,130]','[40,80]', '[60,120]','[5.5,7.0]','[10,22°C]','[600,1200]mm','~35 000'),
+        ('mais',        '🌽', 'Maïs',        'Europe',  '#f39c12', '[100,180]','[40,90]','[80,140]','[5.8,7.5]','[18,30°C]','[500,900]mm', '~9 000'),
+        ('orange',      '🍊', 'Orange',      'Afrique', '#e67e22', '[60,120]','[30,70]', '[70,130]','[5.5,7.0]','[22,35°C]','[400,900]mm', '~18 000'),
+        ('pois_chiche', '🟤 ', 'Pois Chiche', 'Afrique', '#9b59b6', '[20,60]', '[40,80]', '[40,80]', '[6.0,8.0]','[20,35°C]','[300,700]mm', '~1 5₀₀'),
+    ] %}
+
+    {% for key, icon, nom, region, color, n, p, k, ph, temp, pluie, rend in culture_data %}
+    <div class="card" style="border-top: 5px solid; --card-color: {{ color }}; border-top-color: var(--card-color);">
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+            <div style="font-size:48px;">{{ icon }}</div>
+            <div>
+                <div style="font-size:22px;font-weight:800;color: var(--card-color);">{{ nom }}</div>
+                <span style="color: var(--card-color); padding:3px 12px; border-radius:12px; font-size:12px; font-weight:600;" data-bg="{{ color }}">📍 {{ region }}</span>
+            </div>
+        </div>
+
+        <!-- Stats ML -->
+        {% if cultures_stats and key in cultures_stats %}
+        <div style="display:flex; gap:12px; margin-bottom:16px;">
+            <div style="flex:1; background:#f5f5f5; border-radius:10px; padding:12px; text-align:center;">
+                <div style="font-size:18px; font-weight:800; color: var(--card-color);">{{ cultures_stats[key].rendement_moy | int | string }}</div>
+                <div style="font-size:11px; color:#888;">kg/ha</div>
+            </div>
+            <div style="flex:1; background:#f5f5f5; border-radius:10px; padding:12px; text-align:center;">
+                <div style="font-size:18px; font-weight:800; color: var(--card-color);">{{ cultures_stats[key].quantite_moy }}</div>
+                <div style="font-size:11px; color:#888;">tonnes moy.</div>
+            </div>
+            <div style="flex:1; background:#f5f5f5; border-radius:10px; padding:12px; text-align:center;">
+                <div style="font-size:18px; font-weight:800; color: var(--card-color);">{{ cultures_stats[key].superficie_moy }}</div>
+                <div style="font-size:11px; color:#888;">ha moy.</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Conditions idéales -->
+        <div style="font-size:13px; font-weight:700; color:#555; margin-bottom:10px;">Conditions idéales :</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            {% for label, val in [('N (Azote)', n), ('P (Phosphore)', p), ('K (Potassium)', k), ('pH', ph), ('Température', temp), ('Pluviométrie', pluie)] %}
+            <div style="background:#fafafa; border-radius:8px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; border:1px solid #f0f0f0;">
+                <span style="font-size:12px; color:#777;">{{ label }}</span>
+                <span style="font-size:12px; font-weight:700; color: var(--card-color);">{{ val }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top:14px; padding:10px 14px; border-radius:8px; border-left:3px solid; border-left-color: var(--card-color);" data-bg="{{ color }}22">
+            <span style="font-size:12px; color:#555;">Rendement typique : </span>
+            <span style="font-size:13px; font-weight:700; color: var(--card-color);">{{ rend }} kg/ha</span>
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+
+    <!-- Comparatif -->
+    <div class="card">
+        <h3>📊 Comparatif des rendements</h3>
+        <canvas id="chartComp" style="max-height:300px;"></canvas>
+    </div>
+
+</div>
+
+<script>
+fetch('/api/chart/rendement').then(r => r.json()).then(data => {
+    new Chart(document.getElementById('chartComp'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Rendement moyen (kg/ha)',
+                data: data.values,
+                backgroundColor: data.colors,
+                borderRadius: 10,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } } }
+        }
+    });
+});
+</script>
+{% endblock %}

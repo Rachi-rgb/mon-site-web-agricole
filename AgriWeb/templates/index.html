@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2>🏡 Accueil</h2>
+    <span class="badge">Système d'Aide à la Décision Agricole</span>
+</div>
+<div class="content">
+
+    <!-- Hero -->
+    <div class="card" style="background: linear-gradient(135deg, #1a5c1a, #2e7d32); color: white; text-align:center; padding: 50px 30px;">
+        <div style="font-size:64px; margin-bottom:16px;">🌾</div>
+        <h1 style="font-size:32px; font-weight:800; margin-bottom:12px;">AgriDecision</h1>
+        <p style="font-size:16px; opacity:0.85; max-width:550px; margin:0 auto 28px;">
+            Système intelligent d'aide à la décision agricole basé sur le Machine Learning.
+            Recommande la culture optimale selon les conditions du sol et du climat.
+        </p>
+        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+            <a href="/dashboard" class="btn btn-primary" style="background:rgba(255,255,255,0.2); color:white; border:2px solid rgba(255,255,255,0.5);">📊 Voir le Dashboard</a>
+            <a href="/prediction" class="btn btn-primary" style="background:white; color:#2e7d32;">🔍 Lancer une Prédiction</a>
+        </div>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="grid-4" style="margin-bottom:24px;">
+        <div class="stat-card">
+            <span class="stat-icon">🌱</span>
+            <div><div class="stat-value">4</div><div class="stat-label">Cultures analysées</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#e67e22;">
+            <span class="stat-icon">📊</span>
+            <div><div class="stat-value" style="color:#e67e22;">2000</div><div class="stat-label">Données d'entraînement</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#3498db;">
+            <span class="stat-icon">🎯</span>
+            <div><div class="stat-value" style="color:#3498db;">97%</div><div class="stat-label">Accuracy du modèle</div></div>
+        </div>
+        <div class="stat-card" style="border-left-color:#9b59b6;">
+            <span class="stat-icon">🌍</span>
+            <div><div class="stat-value" style="color:#9b59b6;">2</div><div class="stat-label">Régions couvertes</div></div>
+        </div>
+    </div>
+
+    <!-- Cultures -->
+    <div class="card">
+        <h3>🌱 Cultures disponibles</h3>
+        <div class="grid-4">
+            {% set cultures_info = [
+                ('Pomme', '🍎', 'Europe', '#e74c3c'),
+                ('Maïs', '🌽', 'Europe', '#f39c12'),
+                ('Orange', '🍊', 'Afrique', '#e67e22'),
+                ('Pois Chiche', '🟤 ', 'Afrique', '#9b59b6'),
+            ] %}
+
+            {% for info in cultures_info %}
+            <div style="border-radius:12px; padding:20px; text-align:center; background:#f9f9f9; border-top:4px solid {{ info[3] }};">
+                <div style="font-size:40px;">{{ info[1] }}</div>
+                <div style="font-weight:700; font-size:15px; margin:8px 0 4px;">{{ info[0] }}</div>
+                <div style="font-size:12px; color:#555;">Région : {{ info[2] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modèles ML -->
+    <div class="card">
+        <h3>🤖 Modèles Machine Learning</h3>
+        <div class="grid-4">
+            <div style="background:#e8f5e9; border-radius:12px; padding:20px;">
+                <div style="font-size:28px; margin-bottom:8px;">🎯</div>
+                <div style="font-weight:700; color:#2e7d32; margin-bottom:6px;">Classification</div>
+                <div style="font-size:13px; color:#555;">Random Forest — Recommande la culture optimale selon les 8 paramètres d'entrée</div>
+                <div style="margin-top:10px; font-size:12px; font-weight:700; color:#2e7d32;">Accuracy : 97%</div>
+            </div>
+            <div style="background:#e3f2fd; border-radius:12px; padding:20px;">
+                <div style="font-size:28px; margin-bottom:8px;">📈</div>
+                <div style="font-weight:700; color:#1565c0; margin-bottom:6px;">Régression Rendement</div>
+                <div style="font-size:13px; color:#555;">Random Forest — Prédit le rendement attendu en kg/ha</div>
+                <div style="margin-top:10px; font-size:12px; font-weight:700; color:#1565c0;">Metric : R² =  0.7787 </div>
+            </div>
+            <div style="background:#f3e5f5; border-radius:12px; padding:20px;">
+                <div style="font-size:28px; margin-bottom:8px;">📦</div>
+                <div style="font-weight:700; color:#6a1b9a; margin-bottom:6px;">Régression Quantité</div>
+                <div style="font-size:13px; color:#555;">Random Forest — Prédit la quantité totale produite en tonnes</div>
+                <div style="margin-top:10px; font-size:12px; font-weight:700; color:#6a1b9a;">Metric : R² = 0.4292 </div>
+            </div>
+            <div style="background:#f3e5f5; border-radius:12px; padding:20px;">
+                <div style="font-size:28px; margin-bottom:8px;">💸</div>
+                <div style="font-weight:700; color:#6a1b9a; margin-bottom:6px;">Régression prix en euros par tonnes </div>
+                <div style="font-size:13px; color:#555;">Random Forest — Prédit le prix en euros par tonnes </div>
+                <div style="margin-top:10px; font-size:12px; font-weight:700; color:#6a1b9a;">Metric : R² = 0.8791 </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
